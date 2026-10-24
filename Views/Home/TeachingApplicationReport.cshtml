@@ -475,21 +475,23 @@ var cadavers =
                             in Model
                         )
                         {
+                            // 根據申請狀態設定顯示樣式
                             string statusClass =
-                                item.Status == "Approved"
+                                item.Status == "Approved" || item.Status == "Scheduled"
                                     ? "approved"
                                     : item.Status == "Rejected"
                                         ? "rejected"
                                         : "pending";
 
-
+                            // 將英文狀態轉成中文
                             string statusText =
-                                item.Status == "Approved"
-                                    ? "已核准"
-                                    : item.Status == "Rejected"
-                                        ? "已退回"
-                                        : "待審核";
-
+                                item.Status == "Scheduled"
+                                    ? "已送出排班"
+                                    : item.Status == "Approved"
+                                        ? "已核准待送出"
+                                        : item.Status == "Rejected"
+                                            ? "已退回"
+                                            : "待審核";
 
                             <tr>
 
@@ -625,6 +627,32 @@ var cadavers =
             </a>
 
 
+            @* 管理員：只有審核通過的申請，才能送出排班 *@
+@if (role == "Admin" &&
+     string.Equals(
+         item.Status,
+         "Approved",
+         StringComparison.OrdinalIgnoreCase))
+{
+    <form method="post"
+          action="@Url.Action("SubmitTeachingSchedule", "Home")">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               name="rowKey"
+               value="@item.RowKey" />
+
+        <button type="submit"
+                class="btn btn-primary"
+                onclick="return confirm('確定將此排班正式送出嗎？');">
+
+            送出排班
+
+        </button>
+    </form>
+}
+
             @* =========================================
                Admin：待審核 → 核准並排課
                ========================================= *@
@@ -730,14 +758,13 @@ var cadavers =
                                padding:0 8px;
                            " />
 
-
                     <button type="submit"
-                            class="btn btn-primary"
-                            onclick="return confirm('確定核准並建立正式排課嗎？');">
+                         class="btn btn-primary"
+                         onclick="return confirm('確定通過審核嗎？稍後需另外送出排班。');">
 
-                        核准並排課
+                     審核通過
 
-                    </button>
+                     </button>
 
                 </form>
 

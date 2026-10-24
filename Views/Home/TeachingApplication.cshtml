@@ -44,16 +44,22 @@
             application.RowKey
         );
 
-    string statusClass =
-        application.Status == "Approved"
+// 根據申請狀態設定 CSS 樣式
+string statusClass =
+    application.Status == "Scheduled"
+        ? "approved"
+        : application.Status == "Approved"
             ? "approved"
             : application.Status == "Rejected"
                 ? "rejected"
                 : "pending";
 
-    string statusText =
-        application.Status == "Approved"
-            ? "已核准"
+// 將英文申請狀態轉成中文顯示
+string statusText =
+    application.Status == "Scheduled"
+        ? "已完成排班"
+        : application.Status == "Approved"
+            ? "已核准待排班"
             : application.Status == "Rejected"
                 ? "已退回"
                 : "待審核";

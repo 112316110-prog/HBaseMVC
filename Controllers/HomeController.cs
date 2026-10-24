@@ -4389,6 +4389,23 @@ var application =
                 );
             }
 
+            // 防呆：只有待審核的申請才能進行審核
+            if (!string.Equals(
+                    application.Status,
+                    "Pending",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Message"] =
+                    "此申請已經審核過，無法重複審核。";
+
+                TempData["MessageType"] =
+                    "error";
+
+                return RedirectToAction(
+                    "TeachingApplicationReport"
+                );
+            }
+
             if (!DateTime.TryParse(
                     application.ClassTime,
                     out DateTime classDateTime))
@@ -4458,26 +4475,104 @@ var application =
 
             response.EnsureSuccessStatusCode();
 
-            // 建立正式 class_schedule
+
+            TempData["Message"] =
+                "申請已審核通過，等待送出排班。";
+
+            TempData["MessageType"] =
+                "success";
+
+            return RedirectToAction(
+                "TeachingApplicationReport"
+            );
+        }
+
+        // 管理員送出正式排班
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SubmitTeachingSchedule(string rowKey)
+        {
+            // 1. 確認目前登入的是管理員
+            var block = RequireAdmin();
+
+            if (block != null)
+                return block;
+
+            // 2. 取得所有教學申請
+            var applications = await GetTeachingApplications();
+
+            // 根據申請編號尋找指定的申請
+            var application = applications.FirstOrDefault(x =>
+                string.Equals(
+                    x.RowKey,
+                    rowKey?.Trim(),
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
+
+            // 3. 只有審核通過的申請才能送出排班
+            if (application == null ||
+                !string.Equals(
+                    application.Status,
+                    "Approved",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Message"] =
+                    "只有已審核通過的申請可以送出排班。";
+
+                TempData["MessageType"] = "error";
+
+                return RedirectToAction("TeachingApplicationReport");
+            }
+
+            // 4. 確認排班資料完整
+            if (string.IsNullOrWhiteSpace(application.TableId) ||
+                string.IsNullOrWhiteSpace(application.CadaverRowKey) ||
+                !DateTime.TryParse(
+                    application.ClassTime,
+                    out DateTime classDateTime))
+            {
+                TempData["Message"] = "排班資料不完整，無法送出。";
+                TempData["MessageType"] = "error";
+
+                return RedirectToAction("TeachingApplicationReport");
+            }
+
+            // 將日期轉成 yyyy-MM-dd 格式
+            string classDate = classDateTime.ToString("yyyy-MM-dd");
+
+            // 5. 檢查有沒有重複排班
+            var schedules = await GetClassSchedules();
+
+            if (schedules.Any(x =>
+                string.Equals(
+                    x.ApplicationRowKey,
+                    application.RowKey,
+                    StringComparison.OrdinalIgnoreCase)))
+            {
+                TempData["Message"] = "此申請已經排班，請勿重複送出。";
+                TempData["MessageType"] = "error";
+
+                return RedirectToAction("TeachingApplicationReport");
+            }
+
+            // 6. 建立正式排班編號
             string classSessionId =
                 "CLASS_" +
                 classDate.Replace("-", "") +
                 "_" +
-                Guid.NewGuid()
-                    .ToString("N")
-                    .Substring(0, 8);
+                Guid.NewGuid().ToString("N").Substring(0, 8);
 
             string scheduleRowKey =
-                "SCHEDULE_" +
-                Guid.NewGuid()
-                    .ToString("N");
+                "SCHEDULE_" + Guid.NewGuid().ToString("N");
 
+            // 7. 將核准的申請資料寫入 class_schedule
             await PutClassScheduleRow(
                 scheduleRowKey,
                 classSessionId,
                 classDate,
-                tableId,
-                cadaverRowKey,
+                application.TableId,
+                application.CadaverRowKey,
                 application.GroupName,
                 application.Age,
                 application.MedicalHistory,
@@ -4492,19 +4587,32 @@ var application =
                 application.Procedure,
                 application.BodyPart,
                 application.RowKey,
-                approvedBy,
-                approvedTime
+                application.ApprovedBy,
+                application.ApprovedTime
             );
 
-            TempData["Message"] =
-                "申請已核准並完成排課。";
+            // 8. 更新申請狀態為 Scheduled（已排班）
+            string xml = $@"
+<CellSet>
+  <Row key=""{ToBase64(application.RowKey)}"">
+    <Cell column=""{ToBase64("info:status")}"">
+      {ToBase64("Scheduled")}
+    </Cell>
+  </Row>
+</CellSet>";
 
-            TempData["MessageType"] =
-                "success";
-
-            return RedirectToAction(
-                "TeachingApplicationReport"
+            var response = await _client.PutAsync(
+                $"teaching_application/{Uri.EscapeDataString(application.RowKey)}",
+                new StringContent(xml, Encoding.UTF8, "text/xml")
             );
+
+            response.EnsureSuccessStatusCode();
+
+            // 9. 顯示成功訊息
+            TempData["Message"] = "正式排班已送出。";
+            TempData["MessageType"] = "success";
+
+            return RedirectToAction("TeachingApplicationReport");
         }
 
         [HttpPost]
