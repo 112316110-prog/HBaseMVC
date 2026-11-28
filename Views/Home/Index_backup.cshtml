@@ -790,16 +790,22 @@
                     display: block;
                 }
 
-                .sidebar {
-                    position: fixed;
-                    left: -280px;
-                    top: 0;
-                    z-index: 100;
-                    width: var(--sidebar-width);
-                    height: 100vh;
-                    display: flex;
-                    transition: left 0.2s ease;
-                }
+.sidebar {
+    position: fixed;
+    left: -100%;
+    top: 0;
+    z-index: 200;
+    width: min(300px, 85vw);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    transition: left 0.2s ease;
+}
 
                     .sidebar.open {
                         left: 0;
@@ -1748,6 +1754,56 @@
                     padding: 0 8px;
                     font-size: 11px !important;
                 }
+                /* ===== 手機版選單操作優化 ===== */
+
+@@media (max-width: 768px) {
+
+    .sidebar .nav-item,
+    .sidebar .new-chat-button {
+        min-height: 48px;
+        flex-shrink: 0;
+        font-size: 15px;
+        padding: 12px;
+        touch-action: manipulation;
+    }
+
+    .sidebar-brand,
+    .sidebar-section,
+    .account-card {
+        flex-shrink: 0;
+    }
+
+    .sidebar .nav-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .mobile-menu-button {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        flex-shrink: 0;
+        font-size: 26px;
+        touch-action: manipulation;
+    }
+
+    .app-header {
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .panel {
+        min-width: 0;
+        max-width: 100%;
+        padding: 16px 12px 70px;
+    }
+
+    .tbl-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
     </style>
 
 </head>
