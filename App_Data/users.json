@@ -33,7 +33,7 @@
     "Role": "Teacher",
     "LoginId": "0723",
     "Email": "",
-    "PasswordHash": "41177165EDDB7D6D754A4F8E6F9758CF06F052C1B2448BD9B5E5E292CE38EA74"
+    "PasswordHash": "EF797C8118F02DFB649607DD5D3F8C7623048C9C063D532CC95C5ED7A898A64F"
   },
   {
     "Role": "Admin",
@@ -70,5 +70,11 @@
     "LoginId": "112316152",
     "Email": "112316137@gms.tcu.edu.tw",
     "PasswordHash": "1718C24B10AEB8099E3FC44960AB6949AB76A267352459F203EA1036BEC382C2"
+  },
+  {
+    "Role": "Student",
+    "LoginId": "11",
+    "Email": "11@gms.tcu.edu.tw",
+    "PasswordHash": "EF797C8118F02DFB649607DD5D3F8C7623048C9C063D532CC95C5ED7A898A64F"
   }
 ]

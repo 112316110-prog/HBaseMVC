@@ -11,9 +11,11 @@
     bool isTeacher =
         role == "Teacher"
         || role == "Admin";
+bool isAdmin =
+    role == "Admin";
 
-    bool isAdmin =
-        role == "Admin";
+bool isStudent =
+    role == "Student";
 
     string roleDisplay = role switch
     {
@@ -520,8 +522,77 @@
                         flex: 1;
                     }
             }
+/* 統一側邊欄樣式 */
 
-    </style>
+.sidebar {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+}
+
+.sidebar.open {
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.12);
+}
+
+.sidebar .brand-icon {
+    background: #10a37f;
+}
+
+.sidebar .brand-subtitle {
+    margin-top: 1px;
+}
+
+.sidebar .sidebar-section {
+    letter-spacing: 0.8px;
+}
+
+.sidebar .nav-item {
+    gap: 11px;
+    border: 0;
+    font-weight: 400;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+}
+
+.sidebar .nav-item.active .nav-icon {
+    opacity: 1;
+}
+
+.sidebar .account-card {
+    margin-top: 14px;
+}
+
+.sidebar .account-avatar {
+    color: #333;
+}
+
+.sidebar .account-logout:hover {
+    color: #dc2626;
+}
+
+.new-chat-button {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--text);
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.new-chat-button:hover {
+    background: #ececec;
+}
+
+.new-chat-plus {
+    font-size: 18px;
+    line-height: 1;
+}    </style>
 
 </head>
 
@@ -529,53 +600,32 @@
 
     <div class="shell">
 
-        <nav class="sidebar"
-             id="app-sidebar">
+        <nav class="sidebar" id="app-sidebar">
 
             <div class="sidebar-brand">
+                <div class="brand-icon">P</div>
 
-                <div class="brand-icon">
-                    P
+                <div class="brand-text">
+                    <div class="brand-title">病理教學系統</div>
+                    <div class="brand-subtitle">Pathology AI</div>
                 </div>
-
-                <div>
-
-                    <div class="brand-title">
-                        病理教學系統
-                    </div>
-
-                    <div class="brand-subtitle">
-                        Pathology AI
-                    </div>
-
-                </div>
-
             </div>
-
 
             @if (!isAdmin)
             {
-                <a class="nav-item"
-                   href="@Url.Action("Index", "Home", new { panel = "ai" })">
-                    <svg class="nav-icon"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.5"
-                         viewBox="0 0 24 24">
-                        <path stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
+                <a class="new-chat-button"
+                   href="@Url.Action("Index", "Home", new { panel = "ai" })"
+                   style="text-decoration:none;">
+                    <span class="new-chat-plus">＋</span>
                     新增對話
                 </a>
             }
 
-            <div class="sidebar-section">
-                資料管理
-            </div>
+            <div class="sidebar-section">資料管理</div>
 
             <a class="nav-item"
-               href="@Url.Action("Index", "Home", new { panel = "list" })">
+               href="@Url.Action("Index", "Home", new { panel = "list" })"
+               style="text-decoration:none;">
                 <svg class="nav-icon"
                      fill="none"
                      stroke="currentColor"
@@ -583,13 +633,14 @@
                      viewBox="0 0 24 24">
                     <path stroke-linecap="round"
                           stroke-linejoin="round"
-                          d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm0 5.25h.007v.008H3.75v-.008z" />
+                          d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                 </svg>
                 資料列表
             </a>
 
             <a class="nav-item"
-               href="@Url.Action("Index", "Home", new { panel = "search" })">
+               href="@Url.Action("Index", "Home", new { panel = "search" })"
+               style="text-decoration:none;">
                 <svg class="nav-icon"
                      fill="none"
                      stroke="currentColor"
@@ -602,38 +653,74 @@
                 搜尋影像
             </a>
 
-            <a class="nav-item active"
-               href="@Url.Action("MedicalRecordManagement", "Home")">
-                <svg class="nav-icon"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.5"
-                     viewBox="0 0 24 24">
-                    <path stroke-linecap="round"
-                          stroke-linejoin="round"
-                          d="M9 12h6m-6 4h6m2.25 4.5h-10.5A2.25 2.25 0 014.5 18.25V5.75A2.25 2.25 0 016.75 3.5h7.5l5.25 5.25v9.5a2.25 2.25 0 01-2.25 2.25z" />
-                </svg>
-                病歷管理
-            </a>
+<a class="nav-item active"
+   href="@Url.Action("MedicalRecordManagement", "Home")"
+   style="text-decoration:none;">
 
-            <a class="nav-item"
-               href="@Url.Action("SurgicalTableManagement", "Home")">
-                <svg class="nav-icon"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.5"
-                     viewBox="0 0 24 24">
-                    <path stroke-linecap="round"
-                          stroke-linejoin="round"
-                          d="M4.5 7.5h15m-15 9h15M7.5 4.5v15m9-15v15" />
-                </svg>
-                手術台資料
-            </a>
+    <svg class="nav-icon"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.5"
+         viewBox="0 0 24 24">
 
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 12h6m-6 4h6m2.25 4.5h-10.5A2.25 2.25 0 014.5 18.25V5.75A2.25 2.25 0 016.75 3.5h7.5l5.25 5.25v9.5a2.25 2.25 0 01-2.25 2.25z" />
+    </svg>
+
+    病歷管理
+</a>
+
+<a class="nav-item"
+   href="@Url.Action("SurgicalTableManagement", "Home")"
+   style="text-decoration:none;">
+
+    <svg class="nav-icon"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.5"
+         viewBox="0 0 24 24">
+
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M4.5 7.5h15m-15 9h15M7.5 4.5v15m9-15v15" />
+    </svg>
+
+    手術台資料
+</a>            <a class="nav-item"
+   href="@Url.Action(
+       "Index",
+       "Home",
+       new { panel = "body-mark" }
+   )"
+   style="text-decoration:none;">
+
+    <svg class="nav-icon"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.5"
+         viewBox="0 0 24 24">
+
+        <circle cx="12"
+                cy="5"
+                r="2.5">
+        </circle>
+
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 8v5
+                 M8 10l4 3 4-3
+                 M10 13l-1 8
+                 M14 13l1 8" />
+    </svg>
+
+    解剖部位標記
+</a>
             @if (isAdmin)
             {
                 <a class="nav-item"
-                   href="@Url.Action("Index", "Home", new { panel = "add" })">
+                   href="@Url.Action("Index", "Home", new { panel = "add" })"
+                   style="text-decoration:none;">
                     <svg class="nav-icon"
                          fill="none"
                          stroke="currentColor"
@@ -645,9 +732,13 @@
                     </svg>
                     新增大體老師資料
                 </a>
+            }
 
+            @if (isAdmin)
+            {
                 <a class="nav-item"
-                   href="@Url.Action("TeacherAccounts", "Home")">
+                   href="@Url.Action("TeacherAccounts", "Home")"
+                   style="text-decoration:none;">
                     <svg class="nav-icon"
                          fill="none"
                          stroke="currentColor"
@@ -661,7 +752,8 @@
                 </a>
 
                 <a class="nav-item"
-                   href="@Url.Action("StudentAccounts", "Home")">
+                   href="@Url.Action("StudentAccounts", "Home")"
+                   style="text-decoration:none;">
                     <svg class="nav-icon"
                          fill="none"
                          stroke="currentColor"
@@ -669,13 +761,17 @@
                          viewBox="0 0 24 24">
                         <path stroke-linecap="round"
                               stroke-linejoin="round"
-                              d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772" />
+                              d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                     學生帳號管理
                 </a>
+            }
 
+            @if (isAdmin)
+            {
                 <a class="nav-item"
-                   href="@Url.Action("BackupManagement", "Home")">
+                   href="@Url.Action("BackupManagement", "Home")"
+                   style="text-decoration:none;">
                     <svg class="nav-icon"
                          fill="none"
                          stroke="currentColor"
@@ -689,37 +785,126 @@
                 </a>
             }
 
-            <div class="sidebar-section">
-                教學功能
-            </div>
+            <div class="sidebar-section">教學功能</div>
+            @if (role == "Teacher" ||
+     role == "Admin")
+{
+    <a class="nav-item"
+       href="@Url.Action(
+           "TeachingApplication",
+           "Home"
+       )"
+       style="text-decoration:none;">
 
-            @if (role == "Student")
+        <svg class="nav-icon"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.5"
+             viewBox="0 0 24 24">
+
+            <path stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9 12h6m-6 4h6
+                     M7 3h7l5 5v11
+                     a2 2 0 01-2 2H7
+                     a2 2 0 01-2-2V5
+                     a2 2 0 012-2z" />
+        </svg>
+
+        教學申請
+    </a>
+}
+
+@if (role == "Teacher" ||
+     role == "Student" ||
+     role == "Admin")
+{
+    <a class="nav-item"
+       href="@Url.Action(
+           "TeachingApplicationReport",
+           "Home"
+       )"
+       style="text-decoration:none;">
+
+        <svg class="nav-icon"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.5"
+             viewBox="0 0 24 24">
+
+            <path stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4 5h16
+                     M4 10h16
+                     M4 15h10
+                     M4 20h10" />
+        </svg>
+
+        申請報表
+    </a>
+}
+            @if (isStudent)
             {
                 <a class="nav-item"
-                   href="@Url.Action("Quiz", "Home")">
+                   href="@Url.Action("Quiz", "Home")"
+                   style="text-decoration:none;">
+                    <svg class="nav-icon"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                     測驗
                 </a>
 
                 <a class="nav-item"
-                   href="@Url.Action("QuizHistory", "Home")">
+                   href="@Url.Action("QuizHistory", "Home")"
+                   style="text-decoration:none;">
+                    <svg class="nav-icon"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M12 6v6l4 2m5-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                     測驗歷史紀錄
-                </a>
-
-                <a class="nav-item"
-                   href="@Url.Action("DailyNotes", "Home")">
-                    課程筆記
                 </a>
             }
 
             @if (isTeacher)
             {
                 <a class="nav-item"
-                   href="@Url.Action("QuizManage", "Home")">
+                   href="@Url.Action("QuizManage", "Home")"
+                   style="text-decoration:none;">
+                    <svg class="nav-icon"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897L16.862 4.487zM19.5 7.125L16.875 4.5M18 13.5v4.125A2.625 2.625 0 0115.375 20.25H5.625A2.625 2.625 0 013 17.625V7.875A2.625 2.625 0 015.625 5.25H9.75" />
+                    </svg>
                     出題測驗
                 </a>
 
                 <a class="nav-item"
-                   href="@Url.Action("QuizProgress", "Home")">
+                   href="@Url.Action("QuizProgress", "Home")"
+                   style="text-decoration:none;">
+                    <svg class="nav-icon"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8m10-1v6m3-3h-6" />
+                    </svg>
                     學生作答狀況
                 </a>
             }
@@ -727,7 +912,8 @@
             @if (!isAdmin)
             {
                 <a class="nav-item"
-                   href="@Url.Action("Index", "Home", new { panel = "ai" })">
+                   href="@Url.Action("Index", "Home", new { panel = "ai" })"
+                   style="text-decoration:none;">
                     <svg class="nav-icon"
                          fill="none"
                          stroke="currentColor"
@@ -736,50 +922,57 @@
                         <path stroke-linecap="round"
                               stroke-linejoin="round"
                               d="M8.625 3.75a3.375 3.375 0 016.75 0v.75h.75a3.375 3.375 0 013.375 3.375v8.25a3.375 3.375 0 01-3.375 3.375h-8.25A3.375 3.375 0 014.5 16.125v-8.25A3.375 3.375 0 017.875 4.5h.75v-.75z" />
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M9 10.5h.008v.008H9V10.5zm6 0h.008v.008H15V10.5zM9.75 15a3.75 3.75 0 004.5 0" />
                     </svg>
                     AI 助教
                 </a>
             }
 
-            <div class="sidebar-spacer">
-            </div>
+            @if (isStudent)
+            {
+                <a class="nav-item"
+                   href="@Url.Action("DailyNotes", "Home")"
+                   style="text-decoration:none;">
+                    <svg class="nav-icon"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M6.75 3.75h10.5A2.25 2.25 0 0119.5 6v12a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 18V6a2.25 2.25 0 012.25-2.25zM8.25 8.25h7.5M8.25 12h7.5M8.25 15.75h4.5" />
+                    </svg>
+                    課程筆記
+                </a>
+            }
 
+            <div class="sidebar-spacer"></div>
 
             <div class="account-card">
-
                 <div class="account-avatar">
-                    @(isAdmin
-                        ? "管"
-                        : role == "Teacher"
-                            ? "師"
-                            : "生")
+                    @(isAdmin ? "管" : isTeacher ? "師" : "生")
                 </div>
 
                 <div class="account-info">
-
                     <div class="account-name">
                         @roleDisplay
                     </div>
 
                     <div class="account-id">
-                        @Context.Session.GetString(
-                            "LoginId"
-                        )
+                        @Context.Session.GetString("LoginId")
                     </div>
-
                 </div>
 
                 <a class="account-logout"
-                   href="@Url.Action(
-                                                         "Logout",
-                                                         "Home"
-                                                     )">
+                   href="@Url.Action("Logout", "Home")">
                     登出
                 </a>
-
             </div>
 
         </nav>
+
 
 
         <div class="sidebar-overlay"

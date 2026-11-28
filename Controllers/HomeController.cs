@@ -2818,8 +2818,7 @@ namespace HBaseMVC.Controllers
             string code = GenerateCaptcha();
             HttpContext.Session.SetString("Captcha", code);
             ViewBag.Captcha = code;
-            TempData.Remove("Message");
-            TempData.Remove("MessageType");
+
             return View();
         }
 
@@ -4134,8 +4133,40 @@ var application =
                 return Forbid();
             }
 
+
             var applications =
-    await GetTeachingApplications();
+                await GetTeachingApplications();
+
+            // 檢查已排班但申請狀態尚未更新的資料
+            if (role == "Admin")
+            {
+                var schedules = await GetClassSchedules();
+
+                var scheduledKeys = new HashSet<string>(
+                    schedules
+                        .Where(x => !string.IsNullOrWhiteSpace(x.ApplicationRowKey))
+                        .Select(x => x.ApplicationRowKey.Trim()),
+                    StringComparer.OrdinalIgnoreCase
+                );
+                foreach (var item in applications.Where(x =>
+                    string.Equals(
+                        x.Status,
+                        "Approved",
+                        StringComparison.OrdinalIgnoreCase
+                    ) &&
+                 scheduledKeys.Contains(x.RowKey?.Trim() ?? "")))
+                {
+                    try
+                    {
+                        await UpdateTeachingApplicationScheduleStatus(item.RowKey);
+                        item.Status = "Scheduled";
+                    }
+                    catch (HttpRequestException)
+                    {
+                        // 寫入失敗時保留原狀態
+                    }
+                }
+            }
 
             ViewBag.SurgicalTables =
                 await GetSurgicalTables();
@@ -4487,6 +4518,22 @@ var application =
             );
         }
 
+        private async Task UpdateTeachingApplicationScheduleStatus(string rowKey)
+        {
+            string xml = $@"<CellSet>
+  <Row key=""{ToBase64(rowKey)}"">
+    <Cell column=""{ToBase64("info:status")}"">{ToBase64("Scheduled")}</Cell>
+  </Row>
+</CellSet>";
+
+            using var response = await _client.PutAsync(
+                $"teaching_application/{Uri.EscapeDataString(rowKey)}",
+                new StringContent(xml, Encoding.UTF8, "text/xml")
+            );
+
+            response.EnsureSuccessStatusCode();
+        }
+
         // 管理員送出正式排班
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -4544,14 +4591,19 @@ var application =
             // 5. 檢查有沒有重複排班
             var schedules = await GetClassSchedules();
 
+
             if (schedules.Any(x =>
                 string.Equals(
                     x.ApplicationRowKey,
                     application.RowKey,
                     StringComparison.OrdinalIgnoreCase)))
             {
-                TempData["Message"] = "此申請已經排班，請勿重複送出。";
-                TempData["MessageType"] = "error";
+                await UpdateTeachingApplicationScheduleStatus(application.RowKey);
+
+                TempData["Message"] =
+                    "此申請已有正式排班，已同步申請狀態。";
+
+                TempData["MessageType"] = "success";
 
                 return RedirectToAction("TeachingApplicationReport");
             }
@@ -4592,21 +4644,7 @@ var application =
             );
 
             // 8. 更新申請狀態為 Scheduled（已排班）
-            string xml = $@"
-<CellSet>
-  <Row key=""{ToBase64(application.RowKey)}"">
-    <Cell column=""{ToBase64("info:status")}"">
-      {ToBase64("Scheduled")}
-    </Cell>
-  </Row>
-</CellSet>";
-
-            var response = await _client.PutAsync(
-                $"teaching_application/{Uri.EscapeDataString(application.RowKey)}",
-                new StringContent(xml, Encoding.UTF8, "text/xml")
-            );
-
-            response.EnsureSuccessStatusCode();
+            await UpdateTeachingApplicationScheduleStatus(application.RowKey);
 
             // 9. 顯示成功訊息
             TempData["Message"] = "正式排班已送出。";
