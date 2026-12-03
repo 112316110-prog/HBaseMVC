@@ -76,5 +76,11 @@
     "LoginId": "11",
     "Email": "11@gms.tcu.edu.tw",
     "PasswordHash": "EF797C8118F02DFB649607DD5D3F8C7623048C9C063D532CC95C5ED7A898A64F"
+  },
+  {
+    "Role": "Student",
+    "LoginId": "1323065",
+    "Email": "113106129@gms.tcu.edu.tw",
+    "PasswordHash": "97F7711A27622207381159C2405058782A1CB39BE8F250BF2DA01796A10321A1"
   }
 ]
