@@ -4028,7 +4028,12 @@
                                             <label class="upload-zone" style="display:block;">
                                                 <div style="font-size:22px;margin-bottom:6px;opacity:0.4;">⬆</div>
                                                 點擊選擇圖片
-                                                <input type="file" name="files" accept=".jpg,.jpeg,.png" multiple style="display:none;" />
+                                                <input type="file"
+                                                       name="files"
+                                                       accept=".jpg,.jpeg,.png"
+                                                       multiple
+                                                       style="display:none;"
+                                                       onchange="checkUploadSize(this, 20)" />
                                             </label>
                                         </div>
                                         <div>
@@ -4039,7 +4044,12 @@
                                             <label class="upload-zone" style="display:block;">
                                                 <div style="font-size:22px;margin-bottom:6px;opacity:0.4;">⬆</div>
                                                 點擊選擇影片
-                                                <input type="file" name="videos" accept=".mp4" multiple style="display:none;" />
+                                                <input type="file"
+                                                       name="videos"
+                                                       accept=".mp4"
+                                                       multiple
+                                                       style="display:none;"
+                                                       onchange="checkUploadSize(this, 100)" />
                                             </label>
 
                                         </div>

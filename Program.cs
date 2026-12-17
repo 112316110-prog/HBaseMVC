@@ -1,4 +1,18 @@
 ﻿var builder = WebApplication.CreateBuilder(args);
+// 設定 Kestrel 最大請求容量為 200 MiB
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize =
+        200L * 1024 * 1024;
+});
+
+// 設定 Multipart 表單容量限制
+builder.Services.Configure<
+    Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+    {
+        options.MultipartBodyLengthLimit =
+            200L * 1024 * 1024;
+    });
 
 builder.Services.AddControllersWithViews();
 

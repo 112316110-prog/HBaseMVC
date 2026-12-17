@@ -2686,8 +2686,16 @@ td, th {
                 foreach (var item in Model)
                 {
                     <div class="card upload-card" id="upload_@item.RowKey" style="display:none;max-width:640px;">
-                        <form method="post" action="/Home/UploadImage" enctype="multipart/form-data">
-                            <input type="hidden" name="row" value="@item.RowKey" />
+<form method="post"
+      action="@Url.Action("UploadImage", "Home")"
+      enctype="multipart/form-data">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="row" value="@item.RowKey" />
+    <input type="hidden" name="imageType" value="course" />
+    <input type="hidden" name="examinationType" value="" />
+    <input type="hidden" name="symptomCategory" value="" />
 
                             <div class="upload-grid">
                                 <div>
@@ -2695,7 +2703,12 @@ td, th {
                                     <label class="upload-zone" style="display:block;">
                                         <div style="font-size:22px;margin-bottom:6px;opacity:0.4;">⬆</div>
                                         點擊選擇圖片
-                                        <input type="file" name="files" accept=".jpg,.jpeg,.png" multiple style="display:none;" />
+                                        <input type="file"
+       name="files"
+       accept=".jpg,.jpeg,.png"
+       multiple
+       style="display:none;"
+       onchange="checkUploadSize(this, 20)" />
                                     </label>
                                 </div>
 <div>
@@ -2706,7 +2719,12 @@ td, th {
     <label class="upload-zone" style="display:block;">
         <div style="font-size:22px;margin-bottom:6px;opacity:0.4;">⬆</div>
         點擊選擇影片
-        <input type="file" name="videos" accept=".mp4" multiple style="display:none;" />
+        <input type="file"
+       name="videos"
+       accept=".mp4"
+       multiple
+       style="display:none;"
+       onchange="checkUploadSize(this, 100)" />
     </label>
 
     <div style="margin-top:12px;">
@@ -2834,14 +2852,74 @@ if (id === 'panel-add') {
     showAddPage(currentAddPage);
 }
     }
+  // 檢查上傳檔案大小
+function checkUploadSize(input, maxMB) {
 
+    const maxSize = maxMB * 1024 * 1024;
+
+    for (const file of input.files) {
+
+        if (file.size > maxSize) {
+
+            const actualSize =
+                (file.size / 1024 / 1024).toFixed(2);
+
+            alert(
+                '上傳失敗！\n\n' +
+                '檔案名稱：' + file.name + '\n' +
+                '檔案大小：' + actualSize + ' MiB\n' +
+                '容量上限：' + maxMB + ' MiB\n\n' +
+                '請壓縮檔案後重新上傳。'
+            );
+
+            input.value = '';
+
+            return false;
+        }
+    }
+
+    return true;
+}
     /* ── Open upload panel for specific row ── */
     function openUpload(row) {
-    document.querySelectorAll('.upload-card').forEach(c => c.style.display = 'none');
-    const card = document.getElementById('upload_' + row);
-    if (card) card.style.display = 'block';
-    document.getElementById('upload-target-label').textContent = row;
-    showPanel('panel-upload', document.getElementById('nav-upload'));
+
+    row = String(row || '').trim();
+
+    if (!row) {
+        alert('缺少病人編號，請重新選擇病人。');
+        return;
+    }
+
+    document.querySelectorAll('.upload-card').forEach(c => {
+        c.style.display = 'none';
+    });
+
+    const card = document.getElementById('upload_' + row);
+
+    if (!card) {
+        alert('找不到病人上傳表單：' + row);
+        return;
+    }
+
+    const rowInput = card.querySelector('input[name="row"]');
+
+    if (!rowInput) {
+        alert('找不到病人編號欄位。');
+        return;
+    }
+
+    rowInput.value = row;
+
+    card.style.display = 'block';
+
+    document.getElementById('upload-target-label').textContent = row;
+
+    showPanel(
+        'panel-upload',
+        document.getElementById('nav-upload')
+    );
+
+    console.log('上傳病人編號：', row);
 }
 
     /* ── Delete confirm ── */

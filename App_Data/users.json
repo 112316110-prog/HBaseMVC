@@ -82,5 +82,29 @@
     "LoginId": "1323065",
     "Email": "113106129@gms.tcu.edu.tw",
     "PasswordHash": "97F7711A27622207381159C2405058782A1CB39BE8F250BF2DA01796A10321A1"
+  },
+  {
+    "Role": "Student",
+    "LoginId": "113106101",
+    "Email": "113106101@gms.tcu.edu.tw",
+    "PasswordHash": "63F5DA1888694DAEB5D671FFA204246F3567A5F3846149236957217BAE3FC1EF"
+  },
+  {
+    "Role": "Student",
+    "LoginId": "24119157",
+    "Email": "s24119157@stu.edu.tw",
+    "PasswordHash": "5FFD96AEB39E6CDCC0CFBE890714078314FB67AE341AEE46A02EA80AAC0E7A54"
+  },
+  {
+    "Role": "Student",
+    "LoginId": "112316151",
+    "Email": "112316137@gms.tcu.edu.tw",
+    "PasswordHash": "A1E5C20A8DB90AF498CCD8E568D08DFADF218C962D67C276D4F620429FB2A79B"
+  },
+  {
+    "Role": "Student",
+    "LoginId": "113106105",
+    "Email": "113106105@gms.tcu.edu.tw",
+    "PasswordHash": "F7AB9ADAC83A49BC88162C0E0BAC6554075628837922870BC34E19CDBD8179AA"
   }
 ]

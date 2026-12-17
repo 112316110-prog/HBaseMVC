@@ -4086,14 +4086,14 @@ namespace HBaseMVC.Controllers
             // =========================
             var applications =
                 await GetTeachingApplications();
-var application =
-    applications.FirstOrDefault(x =>
-        string.Equals(
-            x.RowKey,
-            rowKey,
-            StringComparison.OrdinalIgnoreCase
-        )
-    );
+            var application =
+                applications.FirstOrDefault(x =>
+                    string.Equals(
+                        x.RowKey,
+                        rowKey,
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                );
 
             if (application == null)
             {
@@ -5408,7 +5408,7 @@ var application =
 
 <Cell column=""{ToBase64(prefix + "report_file_path")}"">
     {ToBase64(labReportFilePath)}
-</Cell>   
+</Cell>  
 <Cell column=""{ToBase64(prefix + "unit")}"">
         {ToBase64(labUnit)}
     </Cell>
@@ -5539,7 +5539,7 @@ var application =
             symptomCategory = symptomCategory?.Trim() ?? "";
             source = source?.Trim() ?? "";
             note = note?.Trim() ?? "";
-            
+
             if (string.IsNullOrWhiteSpace(row))
             {
                 throw new InvalidOperationException(
@@ -7199,124 +7199,124 @@ var application =
             return result;
         }
 
-       
+
 
 
         private Task<List<object>>
     BuildAiHBaseGlobalExaminationImages(
         string examinationType,
         List<Cadaver> allPatients)
-{
-    var result = new List<object>();
-
-    string normalizedType =
-        NormalizeHBaseExaminationType(
-            examinationType
-        );
-
-    foreach (Cadaver patient in allPatients)
-    {
-        List<string> paths =
-            patient.MedicalImagePaths
-            ?? new List<string>();
-
-        List<string> ids =
-            patient.MedicalImageIds
-            ?? new List<string>();
-
-        List<string> notes =
-            patient.MedicalImageNotes
-            ?? new List<string>();
-
-        List<string> examTypes =
-            patient.MedicalImageExaminationTypes
-            ?? new List<string>();
-
-        for (int i = 0; i < paths.Count; i++)
         {
-            string path =
-                paths[i]?.Trim() ?? "";
+            var result = new List<object>();
 
-            if (string.IsNullOrWhiteSpace(path))
-                continue;
-
-            string storedExamType =
-                i < examTypes.Count
-                    ? examTypes[i]?.Trim() ?? ""
-                    : "";
-
-            string normalizedStoredType =
+            string normalizedType =
                 NormalizeHBaseExaminationType(
-                    storedExamType
+                    examinationType
                 );
 
-            if (!string.Equals(
-                    normalizedStoredType,
-                    normalizedType,
-                    StringComparison.OrdinalIgnoreCase))
+            foreach (Cadaver patient in allPatients)
             {
-                continue;
+                List<string> paths =
+                    patient.MedicalImagePaths
+                    ?? new List<string>();
+
+                List<string> ids =
+                    patient.MedicalImageIds
+                    ?? new List<string>();
+
+                List<string> notes =
+                    patient.MedicalImageNotes
+                    ?? new List<string>();
+
+                List<string> examTypes =
+                    patient.MedicalImageExaminationTypes
+                    ?? new List<string>();
+
+                for (int i = 0; i < paths.Count; i++)
+                {
+                    string path =
+                        paths[i]?.Trim() ?? "";
+
+                    if (string.IsNullOrWhiteSpace(path))
+                        continue;
+
+                    string storedExamType =
+                        i < examTypes.Count
+                            ? examTypes[i]?.Trim() ?? ""
+                            : "";
+
+                    string normalizedStoredType =
+                        NormalizeHBaseExaminationType(
+                            storedExamType
+                        );
+
+                    if (!string.Equals(
+                            normalizedStoredType,
+                            normalizedType,
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    string imageId =
+                        i < ids.Count
+                            ? ids[i]
+                            : "";
+
+                    string note =
+                        i < notes.Count
+                            ? notes[i]
+                            : "";
+
+                    string displayName =
+                        GetExaminationDisplayName(
+                            normalizedType
+                        );
+
+                    result.Add(new
+                    {
+                        patientRowKey =
+                            patient.RowKey ?? "",
+
+                        medicalRecordNumber =
+                            patient.MedicalRecordNumber ?? "",
+
+                        imageId,
+
+                        imagePath =
+                            path,
+
+                        originalImagePath =
+                            path,
+
+                        pageUrl =
+                            path,
+
+                        isAnnotated =
+                            false,
+
+                        imageType =
+                            normalizedType,
+
+                        title =
+                            displayName,
+
+                        note =
+                            string.IsNullOrWhiteSpace(note)
+                                ? $"{displayName}影像"
+                                : note,
+
+                        source =
+                            "cadaver-medical-image"
+                    });
+
+                    if (result.Count >= 12)
+                        return Task.FromResult(result);
+                }
             }
 
-            string imageId =
-                i < ids.Count
-                    ? ids[i]
-                    : "";
-
-            string note =
-                i < notes.Count
-                    ? notes[i]
-                    : "";
-
-            string displayName =
-                GetExaminationDisplayName(
-                    normalizedType
-                );
-
-            result.Add(new
-            {
-                patientRowKey =
-                    patient.RowKey ?? "",
-
-                medicalRecordNumber =
-                    patient.MedicalRecordNumber ?? "",
-
-                imageId,
-
-                imagePath =
-                    path,
-
-                originalImagePath =
-                    path,
-
-                pageUrl =
-                    path,
-
-                isAnnotated =
-                    false,
-
-                imageType =
-                    normalizedType,
-
-                title =
-                    displayName,
-
-                note =
-                    string.IsNullOrWhiteSpace(note)
-                        ? $"{displayName}影像"
-                        : note,
-
-                source =
-                    "cadaver-medical-image"
-            });
-
-            if (result.Count >= 12)
-                return Task.FromResult(result);
+            return Task.FromResult(result);
         }
-    }
-
-    return Task.FromResult(result);
-}
 
 
 
@@ -9007,7 +9007,7 @@ var application =
                 "檢驗結果有問題"
             );
 
-           
+
             bool explicitlyAsksAcrossPatients =
                 ContainsAny(
                     question,
@@ -9035,7 +9035,7 @@ var application =
                     "查一下"
                 );
 
-            
+
             if (string.IsNullOrWhiteSpace(intent.PatientId)
                 &&
                 (
@@ -9238,7 +9238,7 @@ var application =
                             || rawFlag.Equals("ABNORMAL", StringComparison.OrdinalIgnoreCase)
                             || rawFlag.Contains("異常", StringComparison.OrdinalIgnoreCase);
 
-                        
+
 
                         if (!hasNumeric || !hasRange)
                         {
@@ -9375,7 +9375,7 @@ var application =
                         });
                     }
 
-                    string conclusion ="目前缺少可解析的數值結果或參考範圍，無法確認正常或異常";
+                    string conclusion = "目前缺少可解析的數值結果或參考範圍，無法確認正常或異常";
 
                     if (TryParseNumber(
                             latest.NumericResult,
@@ -11527,16 +11527,16 @@ var application =
             if (intent.Intent ==
                 "examination_image_query")
             {
-        List<object> images =
-await BuildAiHBaseGlobalExaminationImages(
-intent.ExaminationType,
-allPatients
-);
+                List<object> images =
+        await BuildAiHBaseGlobalExaminationImages(
+        intent.ExaminationType,
+        allPatients
+        );
 
-        string displayName =
-                    GetExaminationDisplayName(
-                        intent.ExaminationType
-                    );
+                string displayName =
+                            GetExaminationDisplayName(
+                                intent.ExaminationType
+                            );
 
                 if (images.Count == 0)
                 {
@@ -11992,11 +11992,22 @@ allPatients
             // 根據最新問題搜尋 HBase 病歷
             string medicalRecordContext;
 
+            // 意圖判斷為 unknown：不是病歷查詢，不去撈 HBase 病歷
+            bool isGeneralQuestion =
+                isSuggestedTopic ||
+                intent.Intent == "unknown";
+
             try
             {
                 medicalRecordContext =
                     isSuggestedTopic
                         ? "這是一般醫學教學問題，請直接回答問題，不要列出病人、病歷號碼或病歷資料。"
+                    : intent.Intent == "unknown"
+                        ? "本次問題沒有指定病人，也沒有符合任何病歷查詢條件，這不是病歷查詢。" +
+                          "不得回答「目前提供的病歷資料中查無相關資訊」，也不要列出病人或病歷資料。" +
+                          "若是一般醫學問題，請以一般醫學說明回答；" +
+                          "若問題內容不明確，請友善地請使用者說明想了解的主題，" +
+                          "並舉例可詢問的方向，例如：輸入病人編號查詢病歷、查詢檢驗數值、查看病理影像，或詢問一般病理學知識。"
                         : await BuildMedicalRecordContext(
                             contextualQuestion
                         );
@@ -12206,22 +12217,17 @@ allPatients
                     answer,
 
                     patientReferences =
-                    isSuggestedTopic
-                       ? new List<object>()
-                  : BuildAiPatientReferences(
-                    contextualQuestion,
-                   allPatients
-                    ),
+    isGeneralQuestion
+        ? new List<object>()
+        : BuildAiPatientReferences(contextualQuestion, allPatients),
 
                     images =
-                    isSuggestedTopic
-                    ? new List<object>()
-                    : intent.Intent == "patient_detail"
-                    ? BuildAiPatientImages(
-                     contextualQuestion,
-                     allPatients
-            )
+    isGeneralQuestion
+        ? new List<object>()
+        : intent.Intent == "patient_detail"
+            ? BuildAiPatientImages(contextualQuestion, allPatients)
             : new List<object>(),
+
                     videos =
     new List<object>()
                 });
@@ -13313,6 +13319,8 @@ allPatients
         }
         // 上傳圖片 / 影片
         [HttpPost]
+        [RequestSizeLimit(209715200)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 209715200)]
         public async Task<IActionResult> UploadImage(
     string row,
     string imageType,
@@ -13325,6 +13333,52 @@ allPatients
         {
             var block = RequireTeacher();
             if (block != null) return block;
+            // ================================
+            // 上傳檔案容量限制
+            // ================================
+
+            const long maxImageSize = 20L * 1024 * 1024;
+            const long maxVideoSize = 100L * 1024 * 1024;
+
+            // 檢查表單解析是否失敗
+            if (ModelState.Values.Any(v =>
+                v.Errors.Any(e => e.Exception != null)))
+            {
+                TempData["Message"] =
+                    "上傳失敗：表單解析異常，請確認檔案大小與格式。";
+
+                return RedirectToAction("Index");
+            }
+
+            // 檢查圖片大小
+            if (files != null)
+            {
+                foreach (var file in files)
+                {
+                    if (file.Length > maxImageSize)
+                    {
+                        TempData["Message"] =
+                            "上傳失敗：單張圖片不得超過 20 MiB。";
+
+                        return RedirectToAction("Index");
+                    }
+                }
+            }
+
+            // 檢查影片大小
+            if (videos != null)
+            {
+                foreach (var video in videos)
+                {
+                    if (video.Length > maxVideoSize)
+                    {
+                        TempData["Message"] =
+                            "上傳失敗：單部影片不得超過 100 MiB。";
+
+                        return RedirectToAction("Index");
+                    }
+                }
+            }
             row =
             row?.Trim() ?? "";
 
