@@ -12922,7 +12922,9 @@ namespace HBaseMVC.Controllers
                 ).ToList();
             }
 
-            return View("Index", data);
+            ViewBag.OpenPanel = "search";
+            ViewBag.SearchExecuted = true;
+            return View("Index_backup", data);
         }
         [HttpPost]
         public async Task<IActionResult> DeleteImage(
